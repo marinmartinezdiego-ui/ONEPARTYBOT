@@ -4,7 +4,7 @@
 
 import { drainQueue, acquireLock, releaseLock } from '../lib/upstash.js';
 import { getConversation, saveConversation, log, saveUnknownQuestion } from '../lib/supabase.js';
-import { sendText, sendImage, sendTyping, notifyHuman } from '../lib/wassenger.js';
+import { sendText, sendImage, sendTyping, notifyHuman } from '../lib/mensajeria.js';
 import { callClaude, parseClaudeResponse, summarizeMessages } from '../lib/claude.js';
 import { executeTool } from '../lib/tools.js';
 

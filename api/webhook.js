@@ -48,7 +48,7 @@ function verifyWassengerSignature(req) {
   return sig === expected || sig === `sha256=${expected}`;
 }
 
-async function processWebhook(body) {
+export async function processWebhook(body) {
   if (!body) return;
 
   // Mensaje saliente del operador (web, móvil, dashboard) → pausar la conversación
@@ -191,7 +191,7 @@ async function processWebhook(body) {
     const reply = replies[Math.floor(Math.random() * replies.length)];
 
     // Importar dinámicamente para no bloquear cargas en otros paths
-    const { sendText } = await import('../lib/wassenger.js');
+    const { sendText } = await import('../lib/mensajeria.js');
     await sendText(phone, reply, deviceId);
     await updateConversation(phone, { audio_replied_at: new Date().toISOString() });
     await log(phone, 'audio_replied', {});
@@ -376,7 +376,7 @@ async function triggerWorker(phone, deviceId) {
 //   - "ayuda" o "help"         → lista de comandos
 // ======================================================================
 async function handleAdminCommand(text, deviceId) {
-  const { sendText } = await import('../lib/wassenger.js');
+  const { sendText } = await import('../lib/mensajeria.js');
   const NOTIFICATION_PHONE = process.env.NOTIFICATION_PHONE || '34620067712';
 
   const normalized = text.toLowerCase().trim();

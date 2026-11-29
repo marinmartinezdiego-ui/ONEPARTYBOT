@@ -9,6 +9,9 @@
     },
     "api/worker.js": {
       "maxDuration": 60
+    },
+    "api/webhook-kapso.js": {
+      "maxDuration": 30
     }
   },
   "crons": [

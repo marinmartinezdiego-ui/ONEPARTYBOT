@@ -159,7 +159,11 @@ export async function processWebhook(body) {
     };
     const caption = (msg.body || msg.caption || '').trim();
     const captionPart = caption ? ` Texto que acompaña al archivo: "${caption}".` : '';
-    syntheticMediaText = `[ARCHIVO RECIBIDO DEL CLIENTE — tipo: ${labels[msgType] || msgType.toUpperCase()}. NO puedes verlo. Normalmente es el FORMULARIO completado, un comprobante de pago, o una foto que necesita revisión humana.${captionPart}]`;
+    // OJO: aqui NO se adivina que contiene el archivo. Antes esta linea decia
+    // "normalmente es el FORMULARIO completado, un comprobante de pago...", y el
+    // bot se quedaba con la primera opcion y mandaba los datos de pago a ciegas
+    // ante cualquier foto. Que decida el prompt segun el contexto (Paso 8).
+    syntheticMediaText = `[ARCHIVO RECIBIDO DEL CLIENTE — tipo: ${labels[msgType] || msgType.toUpperCase()}. NO puedes verlo y NO sabes que contiene.${captionPart}]`;
   }
 
   if (['audio', 'ptt', 'voice'].includes(msgType)) {

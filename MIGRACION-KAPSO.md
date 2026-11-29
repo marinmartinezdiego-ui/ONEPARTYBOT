@@ -52,7 +52,7 @@ Ademas el commit anterior a la migracion es `b372dc3`.
 | `MENSAJERIA` | kapso | |
 | `KAPSO_API_KEY` | (la clave) | |
 | `KAPSO_PHONE_NUMBER_ID` | 597907523413541 | es el del SANDBOX |
-| `NOTIFICATION_PHONE` | 000000000 | **TEMPORAL - hay que devolverlo** |
+| `NOTIFICATION_PHONE` | el movil de Diego | OK, devuelto el 29/11/2026 |
 | `BOT_PAUSED` | false | |
 
 ---
@@ -75,11 +75,13 @@ Nota: si algun dia hace falta que lo vea mas gente (Monica, por ejemplo),
 se crea un grupo de Telegram, se mete al bot y se cambia `TELEGRAM_CHAT_ID`
 por el del grupo. No hay que tocar codigo.
 
-## 2. Devolver `NOTIFICATION_PHONE`
+## 2. Devolver `NOTIFICATION_PHONE` — HECHO (29/11/2026)
 
-Esta en `000000000` para poder probar desde el movil de Diego. Si se queda
-asi, el comando `confirmar <telefono>` deja de funcionar y Diego pasa a ser
-tratado como un cliente mas.
+Durante las pruebas estuvo en un valor temporal para poder probar desde el
+movil de Diego. Ya esta devuelto a su numero, confirmado por el el 30/11/2026.
+En Vercel figura como variable sensible, asi que el panel no muestra el valor:
+si alguna vez hay dudas, se comprueba mandando un `confirmar <telefono>` y
+viendo si responde.
 
 ## 3. Conectar el numero real (coexistencia)
 
@@ -119,7 +121,7 @@ Wassenger. `sendTyping` existe pero no hace nada.
 Cosas detectadas durante las pruebas que ya pasaban antes de migrar. No son
 fallos de Kapso ni del traspaso, son comportamiento del prompt.
 
-## El bot asume que toda foto es un comprobante de pago
+## El bot asume que toda foto es un comprobante de pago — ARREGLADO 30/11/2026
 
 Prueba del 29/11/2026 15:27: se le mando una imagen cualquiera y el bot
 llamo directamente a `enviar_datos_pago` (15 personas, sin alojamiento),
@@ -137,3 +139,34 @@ primera opcion.
 
 Idea: que ante una imagen pregunte que es antes de actuar, o que escale en
 vez de asumir.
+
+### Causa
+
+No era el texto sintetico solamente: habia dos reglas del prompt peleandose.
+
+- `lib/prompt.js` linea ~146: cualquier archivo → `avisar_humano` SIEMPRE.
+- `lib/prompt.js` **Paso 8 - Datos de pago**: "Cuando manden la imagen del formulario
+  → llama a enviar_datos_pago".
+
+El Paso 8 esta dentro del flujo principal de venta (Paso 1..9), asi que pesaba mas que
+una vinyeta en una lista de casos. Y como el bot no ve la imagen, no podia distinguir
+el formulario de una foto cualquiera. Encima el texto sintetico le sugeria la respuesta:
+decia "normalmente es el FORMULARIO completado, un comprobante de pago...".
+
+### Que se ha cambiado
+
+1. **`api/webhook.js`** — el texto sintetico ya no adivina. Ahora dice solo
+   `[ARCHIVO RECIBIDO DEL CLIENTE — tipo: IMAGEN. NO puedes verlo y NO sabes que
+   contiene.]`, mas el caption si lo hay.
+2. **`lib/prompt.js`, Paso 8** — pasa a decidir por contexto en vez de por "ha llegado
+   una imagen":
+   - Si YA se mando el formulario y se estaba esperando → datos de pago (el camino de
+     venta normal no se rompe).
+   - Si el cliente DICE que es ("te mando el formulario") → se le cree.
+   - En cualquier otro caso → pregunta en una linea "¿esto es el formulario o es otra
+     cosa?" y, si no queda claro, avisa a un humano.
+3. **`lib/prompt.js`, linea de archivos** — reescrita para que ceda ante el Paso 8 en vez
+   de contradecirlo.
+
+Comprobado con `node --check` en los dos ficheros. **Falta probarlo en vivo**: mandar una
+foto cualquiera y ver que pregunta en vez de soltar el IBAN.

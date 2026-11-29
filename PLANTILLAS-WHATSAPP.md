@@ -360,11 +360,13 @@ caidos. Es un problema de numero, no de codigo.
       asi que pueden ir cogiendo la revision de Meta mientras se hace el resto.
 - [x] **5. Sacar los regalos y descuentos de `MSG_PIE`.** Ya no llegan a la plantilla: el
       cuerpo es fijo en Meta y `MSG_PIE` solo alimenta el texto de Wassenger. Exportados
-      como `REGALOS_INCLUIDOS` y `VALES_COPAS` en `oneparty-app/lib/config.ts`, listos
-      para que el dossier los pinte (el diseno de la pagina, sin tocar).
-- [ ] **6. Terminar el dossier:** quitar el mock de `app/dossier/[id]/page.tsx` (linea 130)
-      y que lea por `docNumber`, que es el id que ya usa `/api/dossier/vistas` y el que
-      manda el boton de la plantilla 1.
+      como `REGALOS_INCLUIDOS` y `VALES_COPAS` en `oneparty-app/lib/config.ts`, y **ya se
+      pintan en el dossier** (seccion 03). No quedan en el aire.
+- [x] **6. Terminar el dossier.** Hecho el 30/11/2026. Creada `app/api/dossier/[id]/route.ts`
+      (lee de Holded + las horas guardadas en Supabase, indexada por `docNumber`), borrado
+      el mock y la pagina ya pide datos reales. Los regalos y los vales se pintan en la
+      seccion 03. El aspecto es provisional: reutiliza estilos que ya existian, Fable
+      puede rehacerlo.
 - [ ] **7. Crear y mandar a revision la plantilla 1.**
 - [ ] **8. Poner las variables de entorno de Kapso** en el proyecto de Vercel de la APP.
 - [ ] **9. Poner `MENSAJERIA=kapso`.** Esto al final: antes de que las plantillas esten

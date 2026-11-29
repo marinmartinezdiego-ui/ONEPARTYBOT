@@ -59,17 +59,21 @@ Ademas el commit anterior a la migracion es `b372dc3`.
 
 # PENDIENTE antes de pasar el numero real
 
-## 1. Los avisos a Diego (lo mas importante)
+## 1. Los avisos a Diego - RESUELTO (29/11/2026)
 
-Ahora mismo `notifyHuman` NO envia nada, solo deja registro en los logs y en
-Supabase. Se desactivo a proposito porque es un mensaje iniciado por el
-negocio y Meta lo bloquea si han pasado mas de 24 h.
+Van por Telegram, al chat privado de Diego con el bot @ONEPARTY_bot.
+Probado y funcionando.
 
-**El riesgo real**: cuando el bot escala a humano, se pausa la conversacion
-**hasta el ano 9999** (no 2 horas). Sin aviso, esa conversacion se queda muda
-para siempre y nadie se entera. Un cliente se quedaria esperando.
+- `lib/avisos.js` hace el envio. Nunca lanza excepcion: si Telegram falla,
+  el bot sigue y queda registro en los logs y en Supabase
+  (`aviso_humano_enviado` / `aviso_humano_fallido`).
+- Variables: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (5117472730).
+- No se uso WhatsApp porque Meta bloquea los mensajes iniciados por el
+  negocio pasadas 24 h desde el ultimo mensaje del destinatario.
 
-Opciones: plantilla de utilidad, email, o Telegram. Hay que elegir una.
+Nota: si algun dia hace falta que lo vea mas gente (Monica, por ejemplo),
+se crea un grupo de Telegram, se mete al bot y se cambia `TELEGRAM_CHAT_ID`
+por el del grupo. No hay que tocar codigo.
 
 ## 2. Devolver `NOTIFICATION_PHONE`
 
@@ -107,3 +111,29 @@ El Free son 2.000 mensajes/mes y 1 numero. Para produccion hace falta el Pro
 
 El "escribiendo..." se quito: la API oficial no tiene el equivalente de
 Wassenger. `sendTyping` existe pero no hace nada.
+
+---
+
+# Mejoras pendientes del BOT (no de la migracion)
+
+Cosas detectadas durante las pruebas que ya pasaban antes de migrar. No son
+fallos de Kapso ni del traspaso, son comportamiento del prompt.
+
+## El bot asume que toda foto es un comprobante de pago
+
+Prueba del 29/11/2026 15:27: se le mando una imagen cualquiera y el bot
+llamo directamente a `enviar_datos_pago` (15 personas, sin alojamiento),
+sin preguntar y sin escalar.
+
+El problema: una foto puede ser un DNI, una captura de una conversacion,
+una foto del grupo o cualquier cosa. Responder con los datos bancarios a
+ciegas queda raro y puede confundir al cliente.
+
+Donde mirar: `lib/prompt.js` y el texto sintetico que genera
+`api/webhook.js` cuando llega media (busca `syntheticMediaText`). Ese texto
+ya avisa de que "normalmente es el FORMULARIO completado, un comprobante de
+pago, o una foto que necesita revision humana", pero el bot se queda con la
+primera opcion.
+
+Idea: que ante una imagen pregunte que es antes de actuar, o que escale en
+vez de asumir.

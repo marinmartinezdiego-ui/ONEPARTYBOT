@@ -136,8 +136,7 @@ alergias en la bandeja sin perseguir a nadie.
 - El sufijo del boton es el id del dossier. **Requiere terminar el dossier**: hoy
   `app/dossier/[id]/page.tsx` esta enchufado al mock (linea 130:
   `// Mock de momento; manana fetch(/api/dossier/${id})`).
-- Falta confirmar la URL de produccion de `oneparty-app`. En el codigo solo aparece
-  `onepartybot.vercel.app`, que es el bot, no la app.
+- URL de produccion: `https://oneparty-app.vercel.app` (confirmada en Vercel).
 - El dossier ya registra visitas (`/api/dossier/visto`, `/api/dossier/vistas`), asi que
   en la vista semanal se puede ver quien ha abierto su planning y perseguir solo a esos.
 
@@ -167,12 +166,33 @@ En cuanto lo rellenéis, avisadme por aquí 🙌
 - `{{1}}` → `Juan`
 - `{{2}}` → el enlace del seguro de ese cliente
 
-**Por confirmar antes de crearla:** los enlaces salen de Supabase `op_seguros.enlace`,
-uno por cliente, pegados a mano.
-- Si **todos comparten la misma base** (mismo proveedor) → mejor un boton URL con
-  sufijo dinamico, queda mas limpio.
-- Si **son dominios distintos** → el enlace va en la variable `{{2}}` del cuerpo, como
-  esta arriba. Un boton URL solo acepta un **sufijo** sobre una base fija.
+**COMPROBADO el 29/11/2026 en Supabase (37 registros de `op_seguros`):**
+
+- Todos comparten **una sola base**: `https://vayatela.2byte.es/custom/vayatela/public/seguro.php`
+- 37 URLs distintas, una por cliente. Largo maximo 183 caracteres.
+- **El campo `enlace` NO es una URL.** Es el mensaje entero que Diego pega de Vaya Tela,
+  con la URL dentro: `*FORMULARIO SEGURO / CHECKIN ONLINE* Es requisito obligatorio ...
+  Gracias. https://...`
+
+Dos consecuencias:
+
+1. **Ya arreglado en codigo.** `app/api/enviar-seguros/route.ts` tiene ahora `soloUrl()`,
+   que saca la URL del texto. Sin eso, la variable `{{2}}` llevaria el mensaje completo y
+   el cliente leeria la instruccion dos veces: una del cuerpo de la plantilla y otra del
+   texto pegado.
+2. **Mejor la URL en la variable que en un boton**, aunque la base sea comun. El boton URL
+   solo acepta un **sufijo**, y aqui el sufijo seria toda la query string, que lleva un
+   parametro `securekey` con un hash bcrypt (caracteres `$`, `/` y `.`). Eso es justo lo
+   que se rompe en silencio. En una variable de cuerpo no hay esa restriccion y funciona
+   ya.
+
+   ⚠️ Ese `securekey` es una credencial por cliente: no pegarlo en chats, documentos
+   ni capturas.
+
+**⚠️ Defecto heredado, sin tocar:** el camino viejo de Wassenger sigue mandando
+`MSG_SEGURO` + el blob entero, asi que hoy el cliente lee la instruccion dos veces. No lo
+he cambiado porque Wassenger esta apagado y queria dejar ese camino intacto. Si se quiere
+arreglar, es cambiar `s.enlace` por `url` en la linea del texto plano.
 
 ---
 
@@ -334,12 +354,14 @@ caidos. Es un problema de numero, no de codigo.
 - [ ] **1. Conectar el numero real** por coexistencia (Connected numbers → Connect new
       number → **WhatsApp Business App**, nunca la opcion dedicada). Bloquea todo lo demas.
 - [ ] **2. Aprobar el nombre para mostrar.**
-- [ ] **3. Mirar si los enlaces de `op_seguros` comparten base.** Decide si la plantilla 2
-      lleva boton URL o el enlace en la variable `{{2}}`.
+- [x] **3. Mirar si los enlaces de `op_seguros` comparten base.** Hecho: una sola base,
+      pero va en la variable `{{2}}`, no en boton. Y `soloUrl()` ya extrae la URL del blob.
 - [ ] **4. Crear y mandar a revision las plantillas 2, 3 y 4.** No dependen del dossier,
       asi que pueden ir cogiendo la revision de Meta mientras se hace el resto.
-- [ ] **5. Sacar los regalos y descuentos de `MSG_PIE`** al dossier, o Meta recategoriza
-      la plantilla 1 como Marketing.
+- [x] **5. Sacar los regalos y descuentos de `MSG_PIE`.** Ya no llegan a la plantilla: el
+      cuerpo es fijo en Meta y `MSG_PIE` solo alimenta el texto de Wassenger. Exportados
+      como `REGALOS_INCLUIDOS` y `VALES_COPAS` en `oneparty-app/lib/config.ts`, listos
+      para que el dossier los pinte (el diseno de la pagina, sin tocar).
 - [ ] **6. Terminar el dossier:** quitar el mock de `app/dossier/[id]/page.tsx` (linea 130)
       y que lea por `docNumber`, que es el id que ya usa `/api/dossier/vistas` y el que
       manda el boton de la plantilla 1.

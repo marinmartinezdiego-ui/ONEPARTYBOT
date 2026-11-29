@@ -1,0 +1,109 @@
+# Migracion del bot de Wassenger a Kapso (API oficial de WhatsApp)
+
+Fecha: 29/11/2026
+
+## Estado: funcionando en sandbox
+
+El bot responde de punta a punta por la API oficial: mensaje del cliente ->
+Kapso -> webhook -> Vercel -> bot -> respuesta -> WhatsApp.
+
+## Que se monto
+
+| Pieza | Valor |
+|---|---|
+| Cuenta de Facebook duena | OneParty Despedidas |
+| Proyecto Kapso | OneParty (plan Free) |
+| Numero de pruebas | Sandbox, phone_number_id `597907523413541` |
+| Webhook | `https://onepartybot.vercel.app/api/webhook-kapso` |
+| Eventos suscritos | `whatsapp.message.received`, `whatsapp.message.sent` |
+
+## Codigo
+
+Ficheros nuevos:
+- `lib/kapso.js` - envio por la API oficial. Mismas 4 funciones que wassenger.js
+- `lib/mensajeria.js` - interruptor de proveedor
+- `api/webhook-kapso.js` - traduce el formato Kapso al de Wassenger
+
+Ficheros retocados (3 lineas):
+- `api/webhook.js` - `processWebhook` exportado + envio via mensajeria
+- `api/worker.js` - importa de mensajeria
+- `vercel.json` - registra la funcion nueva
+
+**No se toco nada de la logica del bot**: prompt, precios, packs, pausas,
+comandos, cola, filtros. Todo sigue igual.
+
+### El interruptor
+
+Variable `MENSAJERIA` en Vercel:
+- `wassenger` o sin definir -> el de siempre
+- `kapso` -> API oficial
+
+Volver atras = cambiar esa variable. 30 segundos.
+
+### Copia de seguridad
+
+`copias-seguridad/ONEPARTYBOT-CHATBOT-2026-11-29-1237.tar.gz`
+Ademas el commit anterior a la migracion es `b372dc3`.
+
+## Variables en Vercel
+
+| Variable | Valor actual | Ojo |
+|---|---|---|
+| `MENSAJERIA` | kapso | |
+| `KAPSO_API_KEY` | (la clave) | |
+| `KAPSO_PHONE_NUMBER_ID` | 597907523413541 | es el del SANDBOX |
+| `NOTIFICATION_PHONE` | 000000000 | **TEMPORAL - hay que devolverlo** |
+| `BOT_PAUSED` | false | |
+
+---
+
+# PENDIENTE antes de pasar el numero real
+
+## 1. Los avisos a Diego (lo mas importante)
+
+Ahora mismo `notifyHuman` NO envia nada, solo deja registro en los logs y en
+Supabase. Se desactivo a proposito porque es un mensaje iniciado por el
+negocio y Meta lo bloquea si han pasado mas de 24 h.
+
+**El riesgo real**: cuando el bot escala a humano, se pausa la conversacion
+**hasta el ano 9999** (no 2 horas). Sin aviso, esa conversacion se queda muda
+para siempre y nadie se entera. Un cliente se quedaria esperando.
+
+Opciones: plantilla de utilidad, email, o Telegram. Hay que elegir una.
+
+## 2. Devolver `NOTIFICATION_PHONE`
+
+Esta en `000000000` para poder probar desde el movil de Diego. Si se queda
+asi, el comando `confirmar <telefono>` deja de funcionar y Diego pasa a ser
+tratado como un cliente mas.
+
+## 3. Conectar el numero real (coexistencia)
+
+Desde Kapso: Connected numbers -> Connect new number -> **WhatsApp Business
+App** (NO la opcion de numero dedicado, que hace perder la app del movil).
+Luego confirmar desde el movil: Ajustes -> Cuenta -> Plataforma Empresarial.
+
+Al conectar se pierden: listas de difusion, mensajes de ausencia, respuestas
+rapidas, etiquetas (por API), mensajes temporales. Los chats 1 a 1 siguen
+funcionando y se sincronizan con el bot.
+
+Despues hay que cambiar `KAPSO_PHONE_NUMBER_ID` al del numero real y apuntar
+el webhook de ese numero.
+
+## 4. Verificar la pausa de 2 horas
+
+Cuando Diego contesta a mano desde el movil, el bot debe pausarse 2 h. Eso
+depende de que Kapso mande el evento con `message.kapso.origin: "business_app"`.
+El codigo ya lo contempla, pero la documentacion de Kapso no confirma en que
+evento llega: **hay que comprobarlo en vivo** con el numero real. En sandbox
+no se puede probar porque no hay coexistencia.
+
+## 5. Plan de pago
+
+El Free son 2.000 mensajes/mes y 1 numero. Para produccion hace falta el Pro
+(25 $/mes, 100.000 mensajes). Meta cobra aparte por mensaje.
+
+## 6. Cosmetico
+
+El "escribiendo..." se quito: la API oficial no tiene el equivalente de
+Wassenger. `sendTyping` existe pero no hace nada.

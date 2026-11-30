@@ -1,6 +1,40 @@
 # Plantillas de WhatsApp — OneParty (Meta Cloud API via Kapso)
 
-Estado: **LAS CUATRO CERRADAS, SIN CREAR TODAVIA.**
+Estado: **LAS CUATRO ENVIADAS A REVISION (30/11/2026, 01:48).**
+
+| Plantilla | Categoria | Estado |
+|---|---|---|
+| `formulario_seguro` | Utility | Submitted |
+| `aviso_despedida` | Utility | Submitted |
+| `valoracion_despedida` | **Marketing** | Submitted |
+| `planning_despedida` | **Utility** | Submitted |
+
+`planning_despedida` se **quedo en Utility**, no la recategorizaron. Ese es el
+resultado directo de haber sacado los regalos y los descuentos del mensaje al dossier:
+con ellos dentro habria caido en Marketing como la de la resena.
+
+Boton URL dinamico: `https://oneparty-app.vercel.app/dossier/` + `{{1}}`, con el
+`docNumber` como sufijo. Mas dos respuestas rapidas, "Sin alergias" y "Si, tenemos
+alergias", agrupadas despues del boton de enlace como exige Meta. Cuando el cliente
+toca una, cuenta como mensaje suyo y abre la ventana de 24 h.
+
+Valores de ejemplo: `Juan`, `Pendiente de abonar: 150,00 EUR EN EFECTIVO (no tenemos
+cambio)` y `E260237` para el sufijo del boton.
+
+**Meta recategorizo `valoracion_despedida` a Marketing en el acto**, sin esperar a la
+revision, tal y como se preveia: pedir una resena cuenta como promocion. Pasa de
+0,02 $ a 0,0707 $ por mensaje (~5,70 $/mes en temporada) y respeta los opt-out de
+marketing.
+
+Detalles de la creacion: las variables son posicionales (`{{1}}`, `{{2}}`), el idioma
+elegido es **Spanish (es)** generico, no `es_ES`, para que cuadre con el
+`language: { code: 'es' }` que manda `lib/kapso.ts`. En el valor de ejemplo del
+seguro se puso `ref=EJEMPLO` en vez de un enlace real, porque los de verdad llevan un
+`securekey` dentro y los ejemplos los leen los revisores de Meta.
+
+---
+
+Estado original del documento:
 
 No se pueden crear aun: en Kapso hay 0 numeros y 0 cuentas de WhatsApp (WABA). Lo
 unico conectado es el Sandbox, que es una WABA compartida de Kapso

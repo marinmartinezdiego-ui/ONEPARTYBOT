@@ -83,7 +83,49 @@ En Vercel figura como variable sensible, asi que el panel no muestra el valor:
 si alguna vez hay dudas, se comprueba mandando un `confirmar <telefono>` y
 viendo si responde.
 
-## 3. Conectar el numero real (coexistencia)
+## 3. Conectar el numero real (coexistencia) — HECHO (30/11/2026, 01:20)
+
+Conectado por coexistencia. Diego escaneo el QR y confirmo que la app del movil
+sigue funcionando con sus chats, asi que es coexistencia de verdad y no un alta
+dedicada.
+
+| Dato | Valor |
+|---|---|
+| Numero | Oneparty Gandia Despedidas, +34 609 20 20 45 |
+| **KAPSO_PHONE_NUMBER_ID** | **805558799302458** |
+| WABA ID | 1250788733169505 |
+| Cartera empresarial | OneParty Despedidas (creada esa noche) |
+| Cuenta de Facebook | planeospain@gmail.com |
+
+### Lo que costo llegar aqui (por si hay que repetirlo)
+
+1. **La IA de Meta bloqueaba la conexion.** Error `3441060`: "This number is
+   connected to Meta Business Agent". Se arregla en el movil, WhatsApp Business ->
+   Meta Business Agent -> Response settings -> Disconnect AI, y quitando tambien las
+   etiquetas automaticas en Herramientas -> Etiquetas. Luego esperar unos minutos.
+   **Consecuencia real: la IA de Meta ya no contesta sola en ese numero.**
+2. **No existia cartera empresarial.** La cuenta `planeospain@gmail.com` no tenia
+   ninguna; lo que Diego creo en verano estaba en otra cuenta (se entra por telefono,
+   no por correo) y estaba vacia. Se creo la cartera nueva desde el propio asistente.
+3. **El campo de sitio web es OBLIGATORIO y Meta no podia abrir la web.**
+   `despedidasolterogandia.com` funciona en un navegador normal, pero bloquea el
+   acceso automatizado (no se puede leer su robots.txt), asi que el comprobador de
+   Meta la rechaza. **PENDIENTE: permitir el rastreador de Meta en el hosting y poner
+   la web buena en la configuracion del negocio.** Tambien cuenta en contra cuando
+   Meta revise el nombre para mostrar.
+4. El asistente de Meta ya **no** ofrece elegir "coexistencia" antes: se escribe el
+   numero, Meta detecta que esta activo en la app, muestra el perfil y pide el QR.
+
+### ⚠️ Siguiente bloqueo: "Payment issue"
+
+Kapso marca el numero con estado **Payment issue**. Meta exige un metodo de pago en
+la cuenta de WhatsApp Business antes de dejar enviar por la API, aunque el consumo
+entre en la parte gratuita (1.000 mensajes de servicio al mes). Hay que ponerlo en el
+panel de Meta, no en Kapso.
+
+## 3b. Lo que queda despues
+
+
 
 Desde Kapso: Connected numbers -> Connect new number -> **WhatsApp Business
 App** (NO la opcion de numero dedicado, que hace perder la app del movil).
